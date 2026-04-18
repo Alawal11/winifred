@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Valentine Gift</title>
+    <style>
+        :root {
+            --primary-pink: #ffafcc;
+            --dark-pink: #fb6f92;
+            --bg-color: #fff0f3;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 400px;
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            position: relative;
+        }
+
+        /* Screens */
+        .screen { display: none; }
+        .active { display: block; animation: fadeIn 0.5s; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Vault/Pin Styles */
+        .pin-display {
+            font-size: 2rem;
+            letter-spacing: 10px;
+            margin: 20px 0;
+            color: var(--dark-pink);
+            font-weight: bold;
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        button {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary-pink);
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:active { transform: scale(0.9); }
+
+        .unlock-btn {
+            grid-column: span 3;
+            background: var(--dark-pink);
+            margin-top: 10px;
+        }
+
+        /* Memory Cards */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .card {
+            background: #fff;
+            padding: 5px;
+            border: 1px solid #ddd;
+            transform: rotate(var(--r));
+        }
+
+        .card img { width: 100%; border-radius: 5px; }
+
+        /* Valentine Question */
+        #bear-img { width: 150px; margin-bottom: 20px; }
+        .btn-group { display: flex; justify-content: space-around; position: relative; height: 50px; }
+        
+        #noBtn { position: absolute; }
+
+        /* Floating Hearts */
+        .heart {
+            position: fixed;
+            top: -10%;
+            color: var(--dark-pink);
+            user-select: none;
+            z-index: -1;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="screen1" class="screen active">
+        <h2 style="color: var(--dark-pink);">The Vault</h2>
+        <p>Enter my number</p>
+        <div class="pin-display" id="pinDisplay">_ _ _ _ _ _</div>
+        <div class="keypad">
+            <button onclick="press(1)">1</button><button onclick="press(2)">2</button><button onclick="press(3)">3</button>
+            <button onclick="press(4)">4</button><button onclick="press(5)">5</button><button onclick="press(6)">6</button>
+            <button onclick="press(7)">7</button><button onclick="press(8)">8</button><button onclick="press(9)">9</button>
+            <button style="grid-column: span 3" onclick="press(0)">0</button>
+            <button class="unlock-btn" onclick="checkPin()">UNLOCK GIFT</button>
+        </div>
+    </div>
+
+    <div id="screen2" class="screen">
+        <h3 style="color: var(--dark-pink);">A Letter From My Heart</h3>
+        <p style="font-size: 0.9rem; font-style: italic;">"You make my world brighter every day... and this is just for you from me "</p>
+        <hr border="0" height="1px" background="#eee">
+        
+        <div class="memory-grid">
+            <div class="card" style="--r: -3deg;"><img src="rukayatu.png" alt="Memory 1"></div>
+            <div class="card" style="--r: 2deg;"><img src="rukkie.jpeg" alt="Memory 2"></div>
+        </div>
+
+        <button class="unlock-btn" onclick="nextScreen(3)">Next ⮕</button>
+    </div>
+
+    <div id="screen3" class="screen">
+        <img id="bear-img" src="rukkkk.png" style="border-radius: 100px;" alt="Bear">
+        <h2 id="questionText">Will you be my prom?</h2>
+        <div class="btn-group">
+            <button id="yesBtn" onclick="sayYes()">YES! ❤️</button>
+            <button id="noBtn" onmouseover="moveNo()">No</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let input = "";
+    const correctPin = "09121654830"; // Change this to your date
+
+    // 1. Passcode Logic
+    function press(num) {
+        if (input.length < 11) {
+            input += num;
+            document.getElementById('pinDisplay').innerText = input.padEnd(11, '_').split('').join(' ');
+        }
+
+    }
+
+    function checkPin() {
+        if (input === correctPin) {
+            nextScreen(2);
+            createHearts();
+        } else {
+            alert("Wrong passcode! Try again.");
+            input = "";
+            document.getElementById('pinDisplay').innerText = "_ _ _ _ _ _ _ _ _ _ _ ";
+        }
+    }
+
+    // 2. Navigation
+    function nextScreen(screenNum) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById('screen' + screenNum).classList.add('active');
+    }
+
+    // 3. The "No" Button Trick
+    let moveCount = 0;
+    function moveNo() {
+        const noBtn = document.getElementById('noBtn');
+        const bear = document.getElementById('bear-img');
+        
+        // Move button randomly
+        const x = Math.random() * 150 - 75;
+        const y = Math.random() * 150 - 75;
+        noBtn.style.transform = `translate(${x}px, ${y}px)`;
+
+        // Change bear and text as they keep trying "No"
+        moveCount++;
+        if(moveCount > 2) {
+            document.getElementById('questionText').innerText = "How could you?! 😡";
+            bear.src = "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHB6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3ImZXA9djFfaW50ZXJuYWxfZ2lmX2J5X2lkJmN0PXM/3o7TKMGpxNfQC7H96g/giphy.gif";
+        }
+    }
+
+    function sayYes() {
+        document.getElementById('questionText').innerText = "YAAAAAY! 10q I love you! ❤️";
+        document.getElementById('noBtn').style.display = "none";
+        document.getElementById('bear-img').src = "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHB6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3ImZXA9djFfaW50ZXJuYWxfZ2lmX2J5X2lkJmN0PXM/L4lvBpHWkARu8/giphy.gif";
+        setInterval(createHeart, 300);
+    }
+
+    // 4. Background Effects
+    function createHeart() {
+        const heart = document.createElement('div');
+        heart.classList.add('heart');
+        heart.innerHTML = '❤️';
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.animationDuration = Math.random() * 2 + 3 + 's';
+        heart.style.fontSize = Math.random() * 20 + 10 + 'px';
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 5000);
+    }
+
+    function createHearts() {
+        for(let i=0; i<15; i++) {
+            setTimeout(createHeart, i * 200);
+        }
+    }
+</script>
+
+</body>
+</html>
